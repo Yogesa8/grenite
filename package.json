@@ -1,13 +1,22 @@
 {
-  "name": "grenite",
+  "name": "terrastone",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:all": "npm run test && npm run build && npm run test:e2e",
+    "assets:stones": "node scripts/stones/generate.mjs",
+    "assets:photos": "node scripts/process-photos.mjs",
+    "images:apply": "node scripts/apply-image-replacements.mjs",
+    "docs:image-prompts": "node scripts/build-image-prompts.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",

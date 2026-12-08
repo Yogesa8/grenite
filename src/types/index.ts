@@ -148,8 +148,12 @@ export interface Slab {
   arrivedOn: string
   /** Used by the asset pipeline to render a unique vein pattern. */
   seed: number
+  /** Second slab of a bookmatched pair: rendered as the mirror image of its partner. */
+  mirrored?: boolean
   image: string
   imageSmall: string
+  /** 2800px render for zooming / the Slab Explorer loupe */
+  imageLarge: string
 }
 
 export type ProjectCategory =

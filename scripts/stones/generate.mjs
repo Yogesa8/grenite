@@ -1,8 +1,8 @@
 // Generates procedural stone imagery into public/images/stones and public/images/slabs.
-// Usage: node scripts/stones/generate.mjs [--force] [--only=products|slabs|hero]
+// Usage: node scripts/stones/generate.mjs [--force] [--only=products|slabs]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -42,7 +42,8 @@ async function render(job) {
       buf[o + 2] = out[2] < 0 ? 0 : out[2] > 255 ? 255 : out[2]
     }
   }
-  const img = sharp(buf, { raw: { width: W, height: H, channels: 3 } })
+  let img = sharp(buf, { raw: { width: W, height: H, channels: 3 } })
+  if (job.mirror) img = img.flop()
   const full = await img.resize(job.width, job.height, { kernel: 'lanczos3' }).toBuffer()
   for (const size of job.sizes) {
     const h = Math.round((job.height * size) / job.width)
@@ -77,23 +78,33 @@ if (!isMainThread) {
       jobs.push({ recipe: slug, region: [0.82, 0.32, 1.17, 0.67], width: 900, height: 900, sizes: [900, 450], ss: 1.25, out: path.join(outStones, `${slug}-close-{w}.webp`) })
     }
   }
-  if (!only || only === 'hero') {
-    jobs.push({ recipe: 'calacatta-gold', region: [0.55, 0, 1.15, 1], width: 1080, height: 1800, sizes: [1080, 720], ss: 1.25, out: path.join(outStones, `hero-calacatta-{w}.webp`) })
-    jobs.push({ recipe: 'nero-marquina', region: [0.2, 0.1, 0.8, 0.9], width: 1200, height: 1600, sizes: [1200, 600], ss: 1.25, out: path.join(outStones, `story-nero-{w}.webp`) })
-  }
   if (!only || only === 'slabs') {
     const { slabs } = await import(pathToFileURL(path.join(root, 'src/data/slabs.ts')).href)
     for (const s of slabs) {
-      const width = 1400
+      // Rendered at 2800px so the Slab Explorer can zoom into real vein detail; 1400/700 for normal views.
+      const width = 2800
       const height = Math.round((width * s.heightMm) / s.lengthMm)
       const span = 2.2
       const ox = (s.seed % 7) * 0.9 + 0.3
       const oy = ((s.seed * 3) % 5) * 0.6
-      jobs.push({ recipe: s.productSlug, region: [ox, oy, ox + span, oy + (span * height) / width], width, height, sizes: [1400, 700], out: path.join(outSlabs, `${s.slug}-{w}.webp`) })
+      jobs.push({ recipe: s.productSlug, region: [ox, oy, ox + span, oy + (span * height) / width], width, height, sizes: [2800, 1400, 700], ss: 1.25, mirror: s.mirrored, out: path.join(outSlabs, `${s.slug}-{w}.webp`) })
     }
   }
 
-  const pending = jobs.filter((j) => force || !existsSync(j.out.replace('{w}', String(j.sizes[0]))))
+  // Never overwrite images the site owner supplied via assets-src/replace/ (npm run images:apply).
+  const replaced = new Set()
+  const { slabs: slabList } = await import(pathToFileURL(path.join(root, 'src/data/slabs.ts')).href)
+  const EXT = /\.(jpe?g|png|webp)$/i
+  const listReplaced = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => EXT.test(f)).map((f) => f.replace(EXT, '')) : [])
+  const replaceRoot = path.join(root, 'assets-src', 'replace')
+  for (const n of [...listReplaced(path.join(replaceRoot, 'stones')), ...listReplaced(path.join(replaceRoot, 'other'))]) replaced.add(path.join(outStones, `${n}-{w}.webp`))
+  for (const n of listReplaced(path.join(replaceRoot, 'slabs'))) {
+    replaced.add(path.join(outSlabs, `${n}-{w}.webp`))
+    const pair = slabList.find((x) => x.slug === n)?.pairSlug
+    if (pair) replaced.add(path.join(outSlabs, `${pair}-{w}.webp`))
+  }
+  if (replaced.size) console.log(`Skipping ${replaced.size} owner-supplied image set(s) from assets-src/replace/`)
+  const pending = jobs.filter((j) => !replaced.has(j.out) && (force || !existsSync(j.out.replace('{w}', String(j.sizes[0])))))
   console.log(`Rendering ${pending.length} of ${jobs.length} stone images…`)
   const n = Math.max(1, Math.min(availableParallelism() - 1, pending.length))
   let next = 0
