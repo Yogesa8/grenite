@@ -41,6 +41,7 @@ function ProductNotFound({ slug }: { slug?: string }) {
     <div className="container-x pb-20 pt-[calc(var(--header-h)+3rem)]">
       <Breadcrumbs items={[{ label: 'Products', to: '/products' }, { label: 'Not found' }]} />
       <EmptyResults
+        as="h1"
         title="This stone is not in the collection"
         actions={
           <>

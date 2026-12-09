@@ -18,7 +18,7 @@ Use this file to **replace** or **enhance** any image on the site. Every entry s
    - photos → `assets-src/replace/photos/`
    - product stones → `assets-src/replace/stones/`
    - inventory slabs → `assets-src/replace/slabs/`
-   - hero / story / social image → `assets-src/replace/other/`
+   - social share image → `assets-src/replace/other/`
 3. Run `npm run images:apply`. All responsive sizes (WebP) are created automatically, the original is backed up to `assets-src/photos/_original/`, and the image credit changes to "Supplied by site owner". Then restart `npm run dev` or run `npm run build`.
 
 **Hinglish mein:** jo image badalni hai, neeche dhoondo. Naya banana ho to *Create prompt* use karo; purani image ko behtar karna ho to woh image AI tool mein upload karke *Enhance prompt* paste karo. Result ko **Replace file** wale naam se upar bataye folder mein save karo, phir `npm run images:apply` chalao. Bas!
@@ -48,7 +48,7 @@ people, faces, hands (unless requested), text, letters, logos, brand names, wate
 - [Projects data (project cover / gallery)](#projects-data-project-cover-gallery) (17)
 - [Product stones: slab and close-up textures](#product-stones-slab-and-close-up-textures) (74)
 - [Inventory slabs (Slab Explorer)](#inventory-slabs-slab-explorer) (26)
-- [Hero stone, story panel and social share image](#hero-stone-story-panel-and-social-share-image) (3)
+- [Social share image](#social-share-image) (1)
 
 ---
 
@@ -1778,49 +1778,7 @@ These are the individual slabs on `/slabs` and in the zoomable **Slab Explorer**
 | <img src="../public/images/slabs/ts-it-3301-700.webp" alt="ts-it-3301" width="180"> | **ts-it-3301**<br>Ivory Travertine, lot LOT IT-001 | `assets-src/replace/slabs/ts-it-3301.jpg` | 560:309 (≈1.81:1), at least 2800×1545px | Straight-on photograph of a single full Ivory Travertine slab, 2900×1600 mm, filled finish, filling the frame edge to edge with no background or perspective. Fine horizontal banding with natural pores. Even diffuse light, true colour, ultra-high resolution. |
 | <img src="../public/images/slabs/ts-cv-1001-700.webp" alt="ts-cv-1001" width="180"> | **ts-cv-1001**<br>Calacatta Venus Quartz, lot LOT CV-022 | `assets-src/replace/slabs/ts-cv-1001.jpg` | 2:1, at least 2800×1400px | Straight-on photograph of a single full Calacatta Venus Quartz slab, 3200×1600 mm, polished finish, filling the frame edge to edge with no background or perspective. Printed-through flowing grey veins with soft halos. Even diffuse light, true colour, ultra-high resolution. |
 
-## Hero stone, story panel and social share image
-
-### Hero marble panel (Home hero, tall stone panel)
-
-<img src="../public/images/stones/hero-calacatta-720.webp" alt="Hero marble panel (Home hero, tall stone panel)" width="300">
-
-| | |
-|---|---|
-| **Replace file** | `assets-src/replace/other/hero-calacatta.jpg` |
-| **Target** | 3:5 portrait, at least 1080×1800px |
-
-**Create prompt**
-
-```text
-Tall vertical close crop of a polished Calacatta Gold marble slab filling the frame: luminous warm-white ground, one bold sweeping grey-gold vein running diagonally from top-left to bottom-right with fine secondary tracery, subtle polished sheen, even soft light, ultra-high detail, no background.
-```
-
-**Enhance prompt**
-
-```text
-Enhance this marble texture keeping the vein layout: photoreal Calacatta Gold with crisp grey-gold veins, natural crystal detail, soft polished sheen, upscale to 1080×1800 or larger.
-```
-
-### Black marble panel (Home "Millions of years in the making" story)
-
-<img src="../public/images/stones/story-nero-600.webp" alt="Black marble panel (Home 'Millions of years in the making' story)" width="300">
-
-| | |
-|---|---|
-| **Replace file** | `assets-src/replace/other/story-nero.jpg` |
-| **Target** | 3:4 portrait, at least 1200×1600px |
-
-**Create prompt**
-
-```text
-Vertical close crop of polished Nero Marquina black marble filling the frame: deep black ground with crisp white lightning veins crossing diagonally, a few fine hairline fractures, soft polished reflections, even light, ultra-high detail.
-```
-
-**Enhance prompt**
-
-```text
-Enhance this black marble texture keeping the vein layout: deeper black, crisp bright white veins, natural polish, upscale to 1200×1600 or larger.
-```
+## Social share image
 
 ### Social share image (Open Graph: link previews on WhatsApp, Facebook, LinkedIn)
 

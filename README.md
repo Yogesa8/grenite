@@ -22,9 +22,10 @@ npm test             # Vitest unit tests (filters, URL state, search, PDF writer
 npx playwright install chromium   # once
 npm run build && npm run test:e2e # Playwright end-to-end tests against the production build
 npm run test:all     # everything
+E2E_BASE_URL=http://localhost:5173 npx playwright test   # run e2e against an already-running dev server
 ```
 
-The e2e suite covers navigation and dropdowns (mouse, keyboard, Escape, outside click), the mobile menu and focus trapping, every route (direct loads, unique titles, broken images, overflow), internal link checking, catalogue search/filters/sorting/URL persistence and back/forward, product and slab detail pages, specification PDF downloads, shortlist persistence and comparison, material comparison, colours, project filters and lightbox, the before/after slider, the Material Studio visualizer, enquiry validation and demo submission, and `prefers-reduced-motion`. Each test fails on any browser console error.
+The e2e suite covers navigation and dropdowns (mouse, keyboard, Escape, outside click), the mobile menu and focus trapping, every route (direct loads, unique titles, broken images, overflow), internal link checking, catalogue search/filters/sorting/URL persistence and back/forward, product and slab detail pages, specification PDF downloads, shortlist persistence and comparison, material comparison, colours, project filters and lightbox, the scroll-scrubbed Sketch-to-Space slider, the pinned Quarry-to-Masterpiece journey, the colour explorer, the Slab Explorer (zoom, keyboard, bookmatch and 4-way modes), the Material Studio (rooms, surfaces, compare, PNG export, save, quote), enquiry validation and demo submission, and `prefers-reduced-motion`. Each test fails on any browser console error.
 
 ## Tech stack
 

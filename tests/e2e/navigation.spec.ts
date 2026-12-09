@@ -101,7 +101,7 @@ test.describe('global search', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await page.keyboard.press('Control+k')
-    await expect(page.getByRole('button', { name: 'granite' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'granite', exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })

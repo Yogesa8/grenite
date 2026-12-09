@@ -3,7 +3,8 @@ import { Draw } from '../animations/Draw'
 import { SketchCircle } from '../illustrations/Sketches'
 
 /** Hand-drawn empty state: an empty sample tile with a pencil loop around it. */
-export function EmptyResults({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
+/** Use `as="h1"` when the empty state is the whole page, e.g. an unknown product. */
+export function EmptyResults({ title, children, actions, as: Title = 'p' }: { title: string; children?: ReactNode; actions?: ReactNode; as?: 'p' | 'h1' }) {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-16 text-center" role="status">
       <Draw trigger="mount" className="relative h-36 w-48 text-ink">
@@ -17,7 +18,7 @@ export function EmptyResults({ title, children, actions }: { title: string; chil
         </svg>
         <SketchCircle className="absolute -inset-x-4 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+2rem)] text-terracotta" />
       </Draw>
-      <p className="mt-6 font-serif text-3xl">{title}</p>
+      <Title className="mt-6 font-serif text-3xl">{title}</Title>
       {children && <div className="mt-3 text-graphite">{children}</div>}
       {actions && <div className="mt-6 flex flex-wrap justify-center gap-3">{actions}</div>}
     </div>

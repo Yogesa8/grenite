@@ -206,6 +206,12 @@ function wrap(t: number) {
   return (i & 1) === 0 ? f : 1 - f
 }
 
+function hash(x: number, y: number) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return (h ^ (h >>> 16)) >>> 0
+}
+
 type Mapper = (x: number, y: number, out: number[]) => boolean
 
 /** Screen point → plane coordinates (U, V) in texture units. */
@@ -318,26 +324,45 @@ function draw(layer: SurfaceLayer, mips: Mip[], shade: Shade | null, glossScale:
       const V = curV[i]
       const okX = curOk[i + 1]
       const okY = prevOk[i]
-      const footprintX = Math.max(1e-5, (okX ? Math.abs(curU[i + 1] - X) : 0) + (okY ? Math.abs(X - prevU[i]) : 0))
-      const footprintV = Math.max(1e-5, (okX ? Math.abs(curV[i + 1] - V) : 0) + (okY ? Math.abs(V - prevV[i]) : 0))
+      const dUx = okX ? curU[i + 1] - X : 0
+      const dVx = okX ? curV[i + 1] - V : 0
+      const dUy = okY ? X - prevU[i] : 0
+      const dVy = okY ? V - prevV[i] : 0
+      const footprintX = Math.max(1e-5, Math.abs(dUx), Math.abs(dUy))
+      const footprintV = Math.max(1e-5, Math.abs(dVx), Math.abs(dVy))
       // Choose a mip level so one screen pixel covers roughly one texel.
-      const texelsPerPx = (Math.max(footprintX, footprintV) / sw) * W0
+      const texelsPerPx = (Math.max(Math.hypot(dUx, dVx), Math.hypot(dUy, dVy)) / sw) * W0
       const level = Math.min(mips.length - 1, Math.max(0, Math.floor(Math.log2(Math.max(1, texelsPerPx)))))
-      sample(mips[level], wrap((X - ox) / sw), wrap((V - oz) / sd), px)
 
-      if (grout && tw > 0) {
-        const gx = Math.abs(((((X - ox) / tw) % 1) + 1) % 1 - 0.5) // 0.5 at the joint
-        const gz = Math.abs(((((V - oz) / td) % 1) + 1) % 1 - 0.5)
-        const dX = (0.5 - gx) * tw
-        const dZ = (0.5 - gz) * td
-        const aX = Math.max(0, Math.min(1, 1 - (dX - gw) / footprintX))
-        const aZ = Math.max(0, Math.min(1, 1 - (dZ - gw) / footprintV))
-        const a = Math.max(aX, aZ) * 0.8
-        if (a > 0) {
-          px[0] += (grout[0] - px[0]) * a
-          px[1] += (grout[1] - px[1]) * a
-          px[2] += (grout[2] - px[2]) * a
+      if (tw > 0) {
+        // Tiles: each tile is cut from its own part of the slab (and sometimes turned), rectangular tiles are
+        // laid in a half bond – like a real floor rather than one image repeated.
+        const tz = (V - oz) / td
+        const iz = Math.floor(tz)
+        const tx = (X - ox) / tw + (tw !== td && iz & 1 ? 0.5 : 0)
+        const ix = Math.floor(tx)
+        const fx = tx - ix
+        const fz = tz - iz
+        const h = hash(ix, iz)
+        const ru = Math.min(1, tw / sw)
+        const rv = Math.min(1, td / sd)
+        const su = ((h & 1023) / 1023) * (1 - ru) + (h & 1024 ? 1 - fx : fx) * ru
+        const sv = (((h >>> 11) & 1023) / 1023) * (1 - rv) + (h & 2097152 ? 1 - fz : fz) * rv
+        sample(mips[level], su, sv, px)
+        if (grout) {
+          const dX = Math.min(fx, 1 - fx) * tw
+          const dZ = Math.min(fz, 1 - fz) * td
+          const aX = Math.max(0, Math.min(1, 1 - (dX - gw) / footprintX))
+          const aZ = Math.max(0, Math.min(1, 1 - (dZ - gw) / footprintV))
+          const a = Math.max(aX, aZ) * 0.8
+          if (a > 0) {
+            px[0] += (grout[0] - px[0]) * a
+            px[1] += (grout[1] - px[1]) * a
+            px[2] += (grout[2] - px[2]) * a
+          }
         }
+      } else {
+        sample(mips[level], wrap((X - ox) / sw), wrap((V - oz) / sd), px)
       }
 
       if (shade) {

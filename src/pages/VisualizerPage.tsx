@@ -23,13 +23,17 @@ import { previewFinish, useSurfaceTextures, type Applied } from '../components/v
 import { exportScenePng } from '../components/visualizer/exportScene'
 
 const crumbs: Crumb[] = [{ label: 'Material Studio', to: '/visualizer' }]
+const ORIGINAL = 'original'
 const DISCLAIMER = 'Illustrative preview — not an exact representation of the installed stone. Colour, scale and veining will vary.'
 
 const supported = (room: RoomDef) => surfaceOrder.filter((s) => room.surfaces[s])
 
+/** Stones from the URL. A room with no surface in the URL shows its suggested stones; "original" keeps the as-built finish. */
 function readApplied(params: URLSearchParams, room: RoomDef): Applied {
+  const keys = supported(room)
+  if (!keys.some((s) => params.has(s))) return { ...room.defaults }
   const out: Applied = {}
-  for (const s of supported(room)) {
+  for (const s of keys) {
     const slug = params.get(s)
     if (slug && getProduct(slug)) out[s] = slug
   }
@@ -52,8 +56,7 @@ export default function VisualizerPage() {
   const roomParam = params.get('room')
   const roomId: VisualizerRoom = isRoom(roomParam) ? roomParam : 'kitchen'
   const room = roomById[roomId]
-  // First visit (no room in the URL): show the room's suggested stones. Afterwards the URL is the record.
-  const applied = useMemo<Applied>(() => (roomParam === null ? { ...room.defaults } : readApplied(params, room)), [params, roomParam, room])
+  const applied = useMemo<Applied>(() => readApplied(params, room), [params, room])
 
   const surfaces = supported(room)
   const [surfacePick, setSurfacePick] = useState<VisualizerSurface>('countertop')
@@ -72,7 +75,7 @@ export default function VisualizerPage() {
     (nextRoom: VisualizerRoom, next: Applied) => {
       const p = new URLSearchParams()
       p.set('room', nextRoom)
-      for (const s of surfaceOrder) if (next[s]) p.set(s, next[s]!)
+      for (const s of supported(roomById[nextRoom])) p.set(s, next[s] ?? ORIGINAL)
       setParams(p, { replace: true, preventScrollReset: true })
     },
     [setParams],
@@ -255,7 +258,7 @@ export default function VisualizerPage() {
 
         <div id="studio-panel" role="tabpanel" aria-labelledby={`studio-tab-${roomId}`} className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Scene + actions */}
-          <div className="min-w-0 lg:order-2 lg:col-span-8">
+          <div className="min-w-0 lg:col-span-8 lg:col-start-5 lg:row-start-1">
             <SceneStage
               room={room}
               title={title}
@@ -332,57 +335,10 @@ export default function VisualizerPage() {
             )}
             {compare === 'original' && <p className="mt-3 text-sm text-graphite">Left: the room as photographed or drawn · Right: your selection. Drag the handle or use the arrow keys.</p>}
 
-            {/* Current selections */}
-            <div className="mt-8">
-              <h2 className="font-serif text-2xl text-ink">Your selections</h2>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-                {surfaces.map((s) => {
-                  const p = getProduct(applied[s])
-                  const def = room.surfaces[s]!
-                  const ok = p ? suits(p, def.applications) : true
-                  const f = p ? previewFinish(p.slug) : undefined
-                  return (
-                    <li key={s} className={cn('relative flex gap-3 border bg-marble p-3', s === surface ? 'border-ink' : 'border-ink/15')}>
-                      <button type="button" onClick={() => setSurfacePick(s)} className="flex min-w-0 flex-1 gap-3 text-left" aria-label={`Edit the ${def.label.toLowerCase()}`}>
-                        <span className="h-12 w-12 shrink-0 overflow-hidden bg-limestone" style={{ backgroundColor: p?.tone ?? room.original[s] }}>
-                          {p && <img src={p.images.closeupSmall} alt="" className="h-full w-full object-cover" loading="lazy" />}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-graphite">{def.label}</span>
-                          <span className="block truncate text-sm font-semibold text-ink">{p ? p.name : 'Original finish'}</span>
-                          {p && (
-                            <span className="block text-xs text-graphite">
-                              {materialNames[p.material]}
-                              {f ? ` · ${finishBySlug[f].name}` : ''}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                      {p && (
-                        <button type="button" onClick={() => clearSurface(s)} className="grid h-7 w-7 shrink-0 place-items-center text-graphite hover:text-ink" aria-label={`Remove ${p.name} from the ${def.label.toLowerCase()}`}>
-                          <X size={14} aria-hidden />
-                        </button>
-                      )}
-                      {p && !ok && (
-                        <span className="absolute -bottom-2 left-3 bg-ivory px-1 text-[11px] text-terracotta-ink">Not usually specified here — ask us</span>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-              <p className="mt-5 text-xs leading-relaxed text-graphite">
-                Suitability ticks follow each stone’s typical applications ({surfaceDef.applications.map((x) => applicationBySlug[x].name.toLowerCase()).join(', ')} for the{' '}
-                {surfaceDef.label.toLowerCase()}). Every project is different —{' '}
-                <Link to="/materials/compare" className="link-underline text-ink">
-                  compare materials
-                </Link>{' '}
-                or ask us before you decide.
-              </p>
-            </div>
           </div>
 
           {/* Surface + stone library */}
-          <aside className="min-w-0 lg:order-1 lg:col-span-4" aria-label="Surface and stone">
+          <aside className="min-w-0 lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1" aria-label="Surface and stone">
             <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-graphite" id="surface-label">
                 Surface
@@ -428,6 +384,56 @@ export default function VisualizerPage() {
               </div>
             </div>
           </aside>
+
+          {/* Current selections */}
+          <div className="min-w-0 lg:col-span-8 lg:col-start-5 lg:row-start-2">
+          <div>
+            <h2 className="font-serif text-2xl text-ink">Your selections</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {surfaces.map((s) => {
+                const p = getProduct(applied[s])
+                const def = room.surfaces[s]!
+                const ok = p ? suits(p, def.applications) : true
+                const f = p ? previewFinish(p.slug) : undefined
+                return (
+                  <li key={s} className={cn('relative flex gap-3 border bg-marble p-3', s === surface ? 'border-ink' : 'border-ink/15')}>
+                    <button type="button" onClick={() => setSurfacePick(s)} className="flex min-w-0 flex-1 gap-3 text-left" aria-label={`Edit the ${def.label.toLowerCase()}`}>
+                      <span className="h-12 w-12 shrink-0 overflow-hidden bg-limestone" style={{ backgroundColor: p?.tone ?? room.original[s] }}>
+                        {p && <img src={p.images.closeupSmall} alt="" className="h-full w-full object-cover" loading="lazy" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-graphite">{def.label}</span>
+                        <span className="block truncate text-sm font-semibold text-ink">{p ? p.name : 'Original finish'}</span>
+                        {p && (
+                          <span className="block text-xs text-graphite">
+                            {materialNames[p.material]}
+                            {f ? ` · ${finishBySlug[f].name}` : ''}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    {p && (
+                      <button type="button" onClick={() => clearSurface(s)} className="grid h-7 w-7 shrink-0 place-items-center text-graphite hover:text-ink" aria-label={`Remove ${p.name} from the ${def.label.toLowerCase()}`}>
+                        <X size={14} aria-hidden />
+                      </button>
+                    )}
+                    {p && !ok && (
+                      <span className="absolute -bottom-2 left-3 bg-ivory px-1 text-[11px] text-terracotta-ink">Not usually specified here — ask us</span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="mt-5 text-xs leading-relaxed text-graphite">
+              Suitability ticks follow each stone’s typical applications ({surfaceDef.applications.map((x) => applicationBySlug[x].name.toLowerCase()).join(', ')} for the{' '}
+              {surfaceDef.label.toLowerCase()}). Every project is different —{' '}
+              <Link to="/materials/compare" className="link-underline text-ink">
+                compare materials
+              </Link>{' '}
+              or ask us before you decide.
+            </p>
+          </div>
+          </div>
         </div>
       </section>
 

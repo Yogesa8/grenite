@@ -1,4 +1,5 @@
-import { test, expect, type Page } from './fixtures'
+import type { Page } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 async function scrollStep(page: Page, from: number, to: number, step = 250) {
   for (let y = from; y <= to; y += step) {

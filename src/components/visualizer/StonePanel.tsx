@@ -136,7 +136,7 @@ export function StonePanel({ surfaceLabel, applications, selected, stoneB, picki
         </span>
       </div>
 
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-ink/10 pt-3 lg:max-h-[34rem] lg:pr-1" data-lenis-prevent>
+      <div className="mt-3 max-h-[26rem] min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-ink/10 pt-3 lg:max-h-[max(18rem,calc(100vh-var(--header-h)-21rem))] lg:pr-1" data-lenis-prevent>
         {list.length === 0 ? (
           <div className="py-10 text-center">
             <p className="font-serif text-xl text-ink">No stones match that search.</p>
@@ -145,7 +145,7 @@ export function StonePanel({ surfaceLabel, applications, selected, stoneB, picki
             </button>
           </div>
         ) : (
-          <ul id={listId} className={cn(view === 'grid' ? 'grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3' : 'divide-y divide-ink/10')}>
+          <ul id={listId} className={cn(view === 'grid' ? 'grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3' : 'divide-y divide-ink/10')}>
             {list.map((p) => {
               const isA = p.slug === selected
               const isB = p.slug === stoneB

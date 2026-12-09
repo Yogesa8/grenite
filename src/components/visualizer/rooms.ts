@@ -146,7 +146,7 @@ export const rooms: RoomDef[] = [
       height: 1280,
       alt: 'Open-plan kitchen with a large island, white cabinetry and pendant lights',
     },
-    hotspots: { countertop: [700, 850], wall: [1470, 650], floor: [1660, 1190] },
+    hotspots: { countertop: [700, 850], wall: [1530, 604], floor: [1660, 1190] },
     layers: kitchenPhotoLayers,
   },
   {

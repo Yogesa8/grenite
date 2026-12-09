@@ -36,8 +36,10 @@ export async function brokenImages(page: Page): Promise<string[]> {
   await page.waitForTimeout(400)
   return page.evaluate(async () => {
     const imgs = Array.from(document.images).filter((i) => i.currentSrc || i.src)
-    await Promise.all(imgs.map((i) => (i.complete ? null : i.decode().catch(() => null))))
-    return imgs.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.currentSrc || i.src)
+    // Lazy images that never enter the viewport (e.g. inside a horizontal track) may never load: don't wait forever.
+    const settle = (i: HTMLImageElement) => Promise.race([i.decode().catch(() => null), new Promise((r) => setTimeout(r, 4000))])
+    await Promise.all(imgs.map((i) => (i.complete ? null : settle(i))))
+    return imgs.filter((i) => i.complete && i.naturalWidth === 0 && (i.currentSrc || i.src)).map((i) => i.currentSrc || i.src)
   })
 }
 
